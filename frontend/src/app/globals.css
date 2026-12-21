@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0b12;
+  --panel: #131421;
+  --panel-2: #171825;
+  --line: rgba(255, 255, 255, 0.07);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f4f4fb;
+  font-family: var(--font-sans);
+}
+
+button:not(:disabled),
+[role="button"] {
+  cursor: pointer;
+}
+
+/* Ambient violet/indigo glow behind the app (kept subtle, not neon). */
+.ambient {
+  background:
+    radial-gradient(900px 420px at 80% -10%, rgba(99, 102, 241, 0.12), transparent 60%),
+    radial-gradient(700px 380px at 10% 0%, rgba(139, 92, 246, 0.09), transparent 60%),
+    var(--bg);
+}
+
+/* Glass surface */
+.glass {
+  background: linear-gradient(145deg, rgba(23, 24, 37, 0.72), rgba(19, 20, 33, 0.72));
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Tasteful holographic edge: a slow-moving iridescent hairline on hover/featured cards. */
+.holo {
+  position: relative;
+}
+.holo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgba(139, 92, 246, 0.55), rgba(56, 189, 248, 0.3), rgba(244, 114, 182, 0.3), rgba(99, 102, 241, 0.55));
+  background-size: 250% 250%;
+  animation: holo-shift 9s ease infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+@keyframes holo-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fade-up 0.45s ease both;
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo::before, .fade-up, .skeleton { animation: none; }
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+select option { background: #131421; color: #fff; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 8px; }
