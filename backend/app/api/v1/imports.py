@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.models import ImportHistory, Transaction, UserPreference
 from app.schemas import ColumnMapping, ImportPreview, ImportResult, PreviewRow
 from app.services.csv_import import CsvError, ParseResult, parse_transactions, read_csv
-from app.services.insights import refresh_insights
+from app.services.insights import recompute_insights
 from app.services.subscriptions import run_detection
 
 router = APIRouter(prefix="/import", tags=["import"])
@@ -122,8 +122,7 @@ async def import_transactions(
     detection = run_detection(db, user.id)
     history.detected_subscriptions = detection["created"]
     db.commit()
-    if prefs is None or prefs.insights_enabled:
-        refresh_insights(db, user.id)
+    recompute_insights(db, user.id)
     log.info("import id=%s user=%s imported=%s dup=%s", history.id, user.id, inserted, history.duplicate_rows)
     return history
 
@@ -133,4 +132,5 @@ def import_history(db: DB, user: CurrentUser):
     return db.scalars(
         select(ImportHistory).where(ImportHistory.user_id == user.id).order_by(ImportHistory.created_at.desc()).limit(50)
     ).all()
+
 

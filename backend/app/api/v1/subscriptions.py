@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app.api.deps import DB, CurrentUser
 from app.models import Subscription
 from app.schemas import SubscriptionCreate, SubscriptionOut, SubscriptionUpdate
+from app.services.insights import recompute_insights
 from app.services.subscriptions import annual_cost, effective_next_renewal, monthly_cost
 
 router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
@@ -70,6 +71,7 @@ def create_subscription(body: SubscriptionCreate, db: DB, user: CurrentUser):
         sub.cancelled_at = datetime.now(timezone.utc)
     db.add(sub)
     db.commit()
+    recompute_insights(db, user.id)
     return to_out(sub)
 
 
@@ -100,6 +102,7 @@ def update_subscription(sub_id: int, body: SubscriptionUpdate, db: DB, user: Cur
     if sub.source == "detected" and sub.is_confirmed is False and changes:
         sub.is_confirmed = True  # editing a detected subscription implies the user reviewed it
     db.commit()
+    recompute_insights(db, user.id)
     return to_out(sub)
 
 
@@ -107,5 +110,7 @@ def update_subscription(sub_id: int, body: SubscriptionUpdate, db: DB, user: Cur
 def delete_subscription(sub_id: int, db: DB, user: CurrentUser):
     db.delete(_get_owned(db, user.id, sub_id))
     db.commit()
+    recompute_insights(db, user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
 

@@ -86,7 +86,13 @@ ALTERNATIVES: dict[str, str] = {
     "Dropbox": "Compare with the free tier or a smaller plan.",
 }
 
-_NOISE_PREFIXES = re.compile(
+# Services that commonly offer family/duo/shared plans (generic guidance only - no prices).
+FAMILY_SHARE_SERVICES = {
+    "Spotify", "YouTube Premium", "Netflix", "Apple Music", "iCloud", "Google One", "Microsoft 365", "Amazon Prime",
+    "Disney+", "Disney+ Hotstar", "Dropbox", "Audible",
+}
+
+_NOISE_PREFIXES =re.compile(
     r"^(?:(?:POS|ECOM|UPI|NEFT|IMPS|ACH|DEBIT CARD|CREDIT CARD|CARD|PURCHASE|PAYMENT TO|PAYMENT|PMT|"
     r"RECURRING|AUTOPAY|AUTO PAY|SI|MANDATE|E-?MANDATE|DIRECT DEBIT|DD|SQ|PAYPAL|TST|SP)\s*[*:/\-]*\s*)+"
 )

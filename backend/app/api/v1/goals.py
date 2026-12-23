@@ -1,4 +1,4 @@
-from decimal import Decimal
+﻿from decimal import Decimal
 
 from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
@@ -7,7 +7,7 @@ from app.api.deps import DB, CurrentUser
 from app.models import Insight, SavingsGoal
 from app.schemas import GoalContribution, GoalCreate, GoalOut, GoalUpdate
 from app.services.goals import goal_view
-from app.services.insights import potential_monthly_savings
+from app.services.insights import potential_monthly_savings, recompute_insights
 
 router = APIRouter(prefix="/goals", tags=["goals"])
 
@@ -43,6 +43,7 @@ def create_goal(body: GoalCreate, db: DB, user: CurrentUser):
     g = SavingsGoal(user_id=user.id, **body.model_dump())
     db.add(g)
     db.commit()
+    recompute_insights(db, user.id)
     return _out(g, _savings(db, user.id))
 
 
@@ -63,6 +64,7 @@ def update_goal(goal_id: int, body: GoalUpdate, db: DB, user: CurrentUser):
             raise HTTPException(422, f"{k} cannot be null")
         setattr(g, k, v)
     db.commit()
+    recompute_insights(db, user.id)
     return _out(g, _savings(db, user.id))
 
 
@@ -71,6 +73,7 @@ def contribute(goal_id: int, body: GoalContribution, db: DB, user: CurrentUser):
     g = _owned(db, user.id, goal_id)
     g.current_amount = Decimal(g.current_amount) + body.amount
     db.commit()
+    recompute_insights(db, user.id)
     return _out(g, _savings(db, user.id))
 
 
@@ -78,4 +81,6 @@ def contribute(goal_id: int, body: GoalContribution, db: DB, user: CurrentUser):
 def delete_goal(goal_id: int, db: DB, user: CurrentUser):
     db.delete(_owned(db, user.id, goal_id))
     db.commit()
+    recompute_insights(db, user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+

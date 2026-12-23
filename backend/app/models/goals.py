@@ -30,6 +30,9 @@ class UsageRecord(Base):
     __tablename__ = "usage_records"
     __table_args__ = (
         CheckConstraint("quantity > 0", name="ck_usage_qty_pos"),
+        CheckConstraint(
+            "duration_minutes IS NULL OR (duration_minutes > 0 AND duration_minutes <= 1440)", name="ck_usage_duration_pos"
+        ),
         Index("ix_usage_user_sub_date", "user_id", "subscription_id", "used_on"),
     )
 
@@ -38,5 +41,6 @@ class UsageRecord(Base):
     subscription_id: Mapped[int] = mapped_column(ForeignKey("subscriptions.id", ondelete="CASCADE"))
     used_on: Mapped[date] = mapped_column(Date)
     quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")  # sessions/uses that day
+    duration_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)  # optional total time that day
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -210,6 +210,15 @@ class UsageCreate(BaseModel):
     subscription_id: int
     used_on: date
     quantity: int = Field(default=1, ge=1, le=1000)
+    duration_minutes: int | None = Field(default=None, ge=1, le=1440)
+    note: str | None = Field(default=None, max_length=500)
+
+
+class UsageUpdate(BaseModel):
+    used_on: date | None = None
+    quantity: int | None = Field(default=None, ge=1, le=1000)
+    duration_minutes: int | None = Field(default=None, ge=1, le=1440)
+    clear_duration: bool = False
     note: str | None = Field(default=None, max_length=500)
 
 
@@ -218,20 +227,130 @@ class UsageOut(ORM):
     subscription_id: int
     used_on: date
     quantity: int
+    duration_minutes: int | None
     note: str | None
 
 
 class UsageStats(BaseModel):
     subscription_id: int
     name: str
+    category: str
+    metric: str  # "time" (duration is meaningful) or "days"
     tracked: bool
     uses_last_30_days: int
+    usage_days_last_30: int
+    hours_last_30_days: Money
     uses_previous_30_days: int
     monthly_cost: Money
     cost_per_use: OptMoney
+    cost_per_usage_day: OptMoney
+    cost_per_hour: OptMoney
     trend: str
     verdict: str
 
+
+class UsageDay(BaseModel):
+    date: date
+    uses: int
+    minutes: int
+
+
+class UsagePeriod(BaseModel):
+    subscription_id: int
+    name: str
+    category: str
+    metric: str
+    billing_cycle: str
+    period_cost: Money
+    period_start: date
+    period_end: date
+    anchored_on_renewal: bool
+    in_progress: bool
+    offset: int
+    usage_days: int
+    total_uses: int
+    total_hours: Money
+    cost_per_usage_day: OptMoney
+    cost_per_hour: OptMoney
+    days: list[UsageDay]
+    records: list[UsageOut]
+
+
+# ---------- alternatives / insight readiness ----------
+
+
+class AltOption(BaseModel):
+    kind: str
+    title: str
+    description: str
+    pricing: str  # your_data | estimate | generic
+    monthly_savings: OptMoney
+    note: str | None
+
+
+class AltUsage(BaseModel):
+    level: str
+    tracked: bool
+    metric: str
+    uses_last_30_days: int
+    usage_days_last_30: int
+    hours_last_30_days: Money
+    cost_per_use: OptMoney
+    cost_per_usage_day: OptMoney
+    cost_per_hour: OptMoney
+
+
+class AltItem(BaseModel):
+    subscription_id: int
+    name: str
+    category: str
+    billing_cycle: str
+    amount: Money
+    monthly_cost: Money
+    annual_cost: Money
+    next_renewal: date | None
+    counted_verified_monthly: Money
+    counted_estimated_monthly: Money
+    usage: AltUsage
+    reasons: list[str]
+    options: list[AltOption]
+
+
+class AltSummary(BaseModel):
+    verified_monthly: Money
+    estimated_monthly: Money
+    verified_annual: Money
+    estimated_annual: Money
+
+
+class AlternativesOut(BaseModel):
+    items: list[AltItem]
+    summary: AltSummary
+    pricing_note: str
+    active_subscriptions: int
+    tracked_subscriptions: int
+
+
+class ReadinessCheck(BaseModel):
+    key: str
+    label: str
+    ready: bool
+    detail: str
+
+
+class InsightReadiness(BaseModel):
+    transactions: int
+    active_subscriptions: int
+    subscriptions_with_usage: int
+    goals: int
+    checks: list[ReadinessCheck]
+
+
+class InsightSavings(BaseModel):
+    verified_monthly: float
+    estimated_monthly: float
+    verified_annual: float
+    estimated_annual: float
 
 class GoalCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
